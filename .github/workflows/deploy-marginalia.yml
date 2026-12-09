@@ -1,0 +1,62 @@
+name: Deploy marginalia to Pages
+
+# Builds jinxefg/marginalia-project (Flutter web) and publishes it under
+# https://jinxefg.github.io/marginalia/. Fired by a repository_dispatch from the
+# app repo's deploy-trigger.yml (on push to its main), or manually here.
+#
+# Post-Supabase: the app is local-only (SyncConfig.enabled => false), so the
+# build needs NO Supabase secrets. marginalia-project is public, so checking it
+# out needs no token; the push to this repo uses the default GITHUB_TOKEN.
+
+on:
+  workflow_dispatch:
+  repository_dispatch:
+    types: [marginalia-deploy]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-marginalia
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Pages repo
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+          fetch-depth: 0
+
+      - name: Checkout marginalia-project
+        uses: actions/checkout@v4
+        with:
+          repository: jinxefg/marginalia-project
+          path: app-src
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Build Flutter web
+        run: |
+          cd app-src/app
+          flutter pub get
+          flutter build web --release --base-href /marginalia/
+
+      - name: Copy build output into Pages site
+        run: |
+          rm -rf marginalia
+          mkdir -p marginalia
+          cp -a app-src/app/build/web/. marginalia/
+
+      - name: Commit and push built files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add marginalia
+          git commit -m "Deploy marginalia build" || echo "No changes to commit"
+          git push

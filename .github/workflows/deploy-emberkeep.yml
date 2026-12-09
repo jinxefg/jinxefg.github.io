@@ -1,0 +1,62 @@
+name: Deploy emberkeep to Pages
+
+# Builds jinxefg/emberkeep-project (Flutter web) and publishes it under
+# https://jinxefg.github.io/emberkeep/. Fired by a repository_dispatch from the
+# app repo's deploy-trigger.yml (on push to its main), or manually here.
+#
+# Post-Supabase: the app is local-only (SyncConfig.enabled => false), so the
+# build needs NO Supabase secrets. emberkeep-project is public, so checking it
+# out needs no token; the push to this repo uses the default GITHUB_TOKEN.
+
+on:
+  workflow_dispatch:
+  repository_dispatch:
+    types: [emberkeep-deploy]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-emberkeep
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Pages repo
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+          fetch-depth: 0
+
+      - name: Checkout emberkeep-project
+        uses: actions/checkout@v4
+        with:
+          repository: jinxefg/emberkeep-project
+          path: app-src
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Build Flutter web
+        run: |
+          cd app-src/app
+          flutter pub get
+          flutter build web --release --base-href /emberkeep/
+
+      - name: Copy build output into Pages site
+        run: |
+          rm -rf emberkeep
+          mkdir -p emberkeep
+          cp -a app-src/app/build/web/. emberkeep/
+
+      - name: Commit and push built files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add emberkeep
+          git commit -m "Deploy emberkeep build" || echo "No changes to commit"
+          git push

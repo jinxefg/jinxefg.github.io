@@ -1,0 +1,62 @@
+name: Deploy mutoscope to Pages
+
+# Builds jinxefg/mutoscope-project (Vite) and publishes it under
+# https://jinxefg.github.io/mutoscope/. Fired by a repository_dispatch from the
+# app repo's deploy-trigger.yml (on push to its main), or manually here.
+#
+# The app's vite.config.js uses base "./" (relative), so no --base flag is
+# needed. mutoscope-project is public (checkout needs no token); the push to
+# this repo uses the default GITHUB_TOKEN.
+
+on:
+  workflow_dispatch:
+  repository_dispatch:
+    types: [mutoscope-deploy]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-mutoscope
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Pages repo
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+          fetch-depth: 0
+
+      - name: Checkout mutoscope-project
+        uses: actions/checkout@v4
+        with:
+          repository: jinxefg/mutoscope-project
+          path: app-src
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Build Vite app
+        run: |
+          cd app-src/app
+          npm install
+          npm run build
+
+      - name: Copy build output into Pages site
+        run: |
+          rm -rf mutoscope
+          mkdir -p mutoscope
+          cp -a app-src/app/dist/. mutoscope/
+
+      - name: Commit and push built files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mutoscope
+          git commit -m "Deploy mutoscope build" || echo "No changes to commit"
+          git push
