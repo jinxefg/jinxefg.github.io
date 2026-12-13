@@ -1,0 +1,58 @@
+name: Deploy orrery to Pages
+
+on:
+  workflow_dispatch:
+  repository_dispatch:
+    types: [orrery-deploy]
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Pages repo
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+          fetch-depth: 0
+
+      - name: Checkout orrery-app repository (private source)
+        uses: actions/checkout@v4
+        with:
+          repository: jinxefg/orrery-app
+          path: orrery-src
+          token: ${{ secrets.REPO_ACCESS_TOKEN }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        run: |
+          cd orrery-src
+          npm ci
+
+      - name: Build Vite app
+        # base (/orrery-app/) is baked into vite.config.js, so a plain build is correct.
+        run: |
+          cd orrery-src
+          npm run build
+
+      - name: Copy build output to Pages site
+        run: |
+          rm -rf orrery-app || true
+          mkdir -p orrery-app
+          cp -a orrery-src/dist/. orrery-app/
+
+      - name: Commit and push built files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add orrery-app
+          git commit -m "Deploy orrery-app build" || echo "No changes to commit"
+          git push
