@@ -1,7 +1,7 @@
 // Offline shell — cache-first for the app's own files, network for everything
 // else. Supabase sync/auth traffic is cross-origin and never cached here, so
 // it always sees live data. Bump CACHE to force an update.
-const CACHE = "devoir-v1";
+const CACHE = "devoir-v2";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest"];
 
 self.addEventListener("install", (e) => {
