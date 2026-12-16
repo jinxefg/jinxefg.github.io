@@ -5,9 +5,9 @@ name: Deploy devoir to Pages
 # app repo's deploy-trigger.yml (on push to its main), or manually here.
 #
 # The app's vite.config.js uses base "./" (relative), so no --base flag is
-# needed. devoir is public (checkout needs no token); the push to this repo
-# uses the default GITHUB_TOKEN. Post-Supabase the app is local-only (sync
-# disabled), so the build needs no Supabase secrets.
+# needed. devoir is private (checkout needs the REPO_ACCESS_TOKEN secret); the
+# push to this repo uses the default GITHUB_TOKEN. Post-Supabase the app is
+# local-only (sync disabled), so the build needs no Supabase secrets.
 
 on:
   workflow_dispatch:
@@ -36,6 +36,7 @@ jobs:
         with:
           repository: jinxefg/devoir
           path: app-src
+          token: ${{ secrets.REPO_ACCESS_TOKEN }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
