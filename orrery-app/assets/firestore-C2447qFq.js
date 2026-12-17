@@ -1,1 +1,0 @@
-import{initializeFirestore as e,persistentLocalCache as a,persistentSingleTabManager as r}from"./index.esm-DijeREF_.js";import{a as t}from"./index-Bod_9Lc0.js";const s=e(t,{localCache:a({tabManager:r()})});export{s as firestore};

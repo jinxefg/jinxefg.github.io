@@ -1,0 +1,1 @@
+import{initializeFirestore as e,persistentLocalCache as a,persistentSingleTabManager as r}from"./index.esm-CQa_oO17.js";import{a as t}from"./index-CUuXG0jH.js";const s=e(t,{localCache:a({tabManager:r()})});export{s as firestore};
