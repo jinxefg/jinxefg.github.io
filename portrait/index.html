@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Portrait — Your Big Five in five minutes</title>
+<meta name="description" content="A free, honest personality portrait built on the Big Five (OCEAN) — the only model academic psychology actually trusts. Fifty questions, five dials, no sign-up.">
+<style>
+  :root{
+    --cream:#FBF5EF; --paper:#FFFEFC; --ink:#2E2A2E; --muted:#8C8279;
+    --blush:#D98A86; --blush-lt:#ECC4BF; --sage:#9BAE86; --clay:#C97B63;
+    --gold:#C8A24B; --line:#EADFD2; --shadow:rgba(46,42,46,.08);
+    --o:#B98AC6; --c:#6E9A86; --e:#E0A24B; --a:#D98A86; --n:#7E93C4;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--cream); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.55; -webkit-font-smoothing:antialiased;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:28px 20px 80px}
+  .serif{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif}
+  h1{font-family:"Iowan Old Style",Palatino,Georgia,serif;font-weight:600;letter-spacing:.2px;margin:0}
+  .kicker{font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--blush);font-weight:600;margin:0 0 10px}
+  .lead{color:#5b534c;font-size:17px;margin:14px 0 0}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 30px var(--shadow);padding:30px 26px}
+  .hr-heart{display:flex;align-items:center;gap:14px;color:var(--blush-lt);margin:26px 0}
+  .hr-heart::before,.hr-heart::after{content:"";height:1px;background:var(--blush-lt);flex:1}
+  .hr-heart svg{width:18px;height:18px;flex:none}
+  .btn{appearance:none;border:0;cursor:pointer;font:inherit;font-weight:600;letter-spacing:.02em;
+    background:var(--ink);color:var(--paper);padding:15px 30px;border-radius:999px;font-size:16px;transition:transform .12s ease, opacity .12s}
+  .btn:hover{transform:translateY(-1px)}
+  .btn:active{transform:translateY(0)}
+  .btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+  .btn[disabled]{opacity:.4;cursor:not-allowed;transform:none}
+  .center{text-align:center}
+  .meta{color:var(--muted);font-size:13px}
+  ol.scale-note{margin:18px 0 0;padding-left:18px;color:#5b534c}
+
+  /* progress */
+  #bar{position:sticky;top:0;z-index:5;background:rgba(251,245,239,.92);backdrop-filter:saturate(1.2) blur(6px);
+    margin:0 -20px 10px;padding:10px 20px;border-bottom:1px solid var(--line)}
+  #bar .track{height:7px;background:var(--line);border-radius:999px;overflow:hidden}
+  #bar .fill{height:100%;width:0;background:linear-gradient(90deg,var(--blush),var(--gold));border-radius:999px;transition:width .3s ease}
+  #bar .lbl{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--muted);margin-bottom:6px}
+
+  /* question rows */
+  .q{padding:20px 4px;border-bottom:1px solid var(--line)}
+  .q:last-child{border-bottom:0}
+  .q .txt{font-size:17px;margin:0 0 14px;display:flex;gap:12px}
+  .q .num{color:var(--blush);font-weight:700;font-variant-numeric:tabular-nums;flex:none;min-width:26px}
+  .q.unanswered{background:#fcecea;border-radius:12px;margin:0 -8px;padding-left:12px;padding-right:12px}
+  .likert{display:flex;gap:6px;justify-content:space-between;max-width:430px}
+  .likert label{flex:1;position:relative}
+  .likert input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+  .likert .dot{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer}
+  .likert .ring{width:30px;height:30px;border-radius:50%;border:2px solid #d8cdbf;transition:all .13s ease;background:var(--paper)}
+  .likert input:checked + .dot .ring{border-color:var(--blush);background:var(--blush);box-shadow:0 0 0 4px var(--blush-lt)}
+  .likert .cap{font-size:10.5px;color:var(--muted);text-align:center;line-height:1.2;min-height:24px}
+  .ends{display:flex;justify-content:space-between;max-width:430px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px}
+
+  /* results */
+  .dial{margin:22px 0}
+  .dial .head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}
+  .dial .head > div{min-width:0}
+  .dial .name{font-family:"Iowan Old Style",Palatino,Georgia,serif;font-size:19px;font-weight:600}
+  .dial .sub{display:block;color:var(--muted);font-size:12.5px;font-weight:400;letter-spacing:.02em;margin-top:1px}
+  .dial .band{flex:none;white-space:nowrap;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+  .dial .track{height:14px;border-radius:999px;background:var(--line);position:relative;overflow:hidden}
+  .dial .fill{height:100%;width:0;border-radius:999px;transition:width 1.1s cubic-bezier(.22,1,.36,1)}
+  .dial .ticks{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);margin-top:5px;letter-spacing:.06em;text-transform:uppercase}
+  .dial p{margin:9px 0 0;color:#4f473f;font-size:14.5px}
+  .synth{background:linear-gradient(180deg,#fff,var(--cream));border:1px solid var(--line);border-radius:16px;padding:22px 22px;margin:8px 0 0}
+  .synth h3{margin:0 0 8px;font-family:"Iowan Old Style",Palatino,Georgia,serif;font-size:20px}
+  .code{display:inline-flex;gap:6px;font-variant-numeric:tabular-nums;font-weight:700;letter-spacing:.14em;font-size:15px}
+  .caveat{font-size:12.5px;color:var(--muted);margin-top:26px;border-top:1px solid var(--line);padding-top:16px}
+  .foot{margin-top:30px;text-align:center}
+  .brand{font-family:"Iowan Old Style",Palatino,Georgia,serif;font-style:italic;color:var(--muted)}
+  .hide{display:none !important}
+  @media (max-width:430px){ .q .txt{font-size:16px} .likert .ring{width:26px;height:26px} .likert .cap{font-size:9.5px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ INTRO ============ -->
+  <section id="intro" class="card center">
+    <p class="kicker">A Portrait, not a box</p>
+    <h1 style="font-size:36px">Who you actually are,<br>in five dials.</h1>
+    <div class="hr-heart"><svg viewBox="0 0 32 24" fill="none"><path d="M16 21C16 21 3 14 3 7.5A5.5 5.5 0 0 1 16 5 5.5 5.5 0 0 1 29 7.5C29 14 16 21 16 21Z" stroke="currentColor" stroke-width="1.6"/></svg></div>
+    <p class="lead">Most "personality tests" hand you a flattering label. This one measures where you
+      actually sit on the five traits academic psychology trusts — the <strong>Big Five</strong> —
+      and hands the result straight back to you. Fifty quick statements. No sign-up, no email, nothing stored.</p>
+    <ol class="scale-note serif" style="list-style:none;padding:0;text-align:left;max-width:440px;margin:22px auto 0;font-size:14.5px;color:#5b534c">
+      <li>• Rate each statement <strong>1&nbsp;(Strongly Disagree)</strong> → <strong>5&nbsp;(Strongly Agree)</strong>.</li>
+      <li>• Answer for how you <em>actually</em> are — not how you'd like to be.</li>
+      <li>• Don't overthink. First instinct is usually the truest.</li>
+    </ol>
+    <p style="margin-top:28px"><button class="btn" id="start">Begin the portrait →</button></p>
+    <p class="meta" style="margin-top:14px">~5 minutes · 50 questions · runs entirely in your browser</p>
+  </section>
+
+  <!-- ============ TEST ============ -->
+  <section id="test" class="hide">
+    <div id="bar">
+      <div class="lbl"><span id="bar-txt">0 of 50 answered</span><span id="bar-pct">0%</span></div>
+      <div class="track"><div class="fill" id="bar-fill"></div></div>
+    </div>
+    <div class="card" style="padding:8px 22px">
+      <div id="questions"></div>
+    </div>
+    <p class="center" style="margin-top:22px">
+      <button class="btn" id="score">See my portrait</button>
+    </p>
+    <p class="center meta hide" id="warn" style="color:var(--clay)">A few statements are still blank — they're highlighted above.</p>
+  </section>
+
+  <!-- ============ RESULTS ============ -->
+  <section id="results" class="hide">
+    <div class="center">
+      <p class="kicker">Your portrait</p>
+      <h1 style="font-size:30px">Five dials, one you.</h1>
+    </div>
+    <div class="hr-heart"><svg viewBox="0 0 32 24" fill="none"><path d="M16 21C16 21 3 14 3 7.5A5.5 5.5 0 0 1 16 5 5.5 5.5 0 0 1 29 7.5C29 14 16 21 16 21Z" stroke="currentColor" stroke-width="1.6"/></svg></div>
+    <div class="synth" id="synth"></div>
+    <div class="card" style="margin-top:18px"><div id="dials"></div></div>
+    <div class="caveat">
+      <strong>An honest footnote.</strong> This is a well-built instrument in the public-domain IPIP /
+      Big Five tradition, with original wording — not a clinically validated, normed test. It's a mirror
+      of how you see yourself today, coloured by mood and self-image, not an X-ray. The bands are generic
+      cut-points, lovely for self-reflection and useless for decisions about people — the Big Five should
+      never gate hiring or anything clinical. Take it as a thoughtful starting point, not a verdict.
+    </div>
+    <div class="center" style="margin-top:26px">
+      <button class="btn ghost" id="retake">Take it again</button>
+    </div>
+    <p class="foot brand">✦ Portrait</p>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+  // ---- The 50 items. sign '+' keyed normally, '-' reverse-keyed. ----
+  // Traits: O C E A N. Items 1-5 of each are '+', 6-10 are '-'.
+  var ITEMS = {
+    O:[["I enjoy ideas and concepts that most people find too abstract.","+"],
+       ["I have a vivid, active imagination.","+"],
+       ["I love trying things I've never done before.","+"],
+       ["Art, music, or poetry can move me deeply.","+"],
+       ["I'm curious about many different subjects.","+"],
+       ["I prefer routine and the familiar over novelty.","-"],
+       ["I have little interest in abstract or philosophical discussions.","-"],
+       ["I'm not very imaginative.","-"],
+       ["I avoid things that are experimental or unconventional.","-"],
+       ["I rarely think about the deeper meaning of things.","-"]],
+    C:[["I like to have everything organized and in its place.","+"],
+       ["I follow through on my commitments, even when it's hard.","+"],
+       ["I plan ahead rather than act on impulse.","+"],
+       ["I pay close attention to details.","+"],
+       ["I work steadily toward my goals.","+"],
+       ["I often leave things until the last minute.","-"],
+       ["I tend to be messy or disorganized.","-"],
+       ["I frequently forget to put things back where they belong.","-"],
+       ["I find it hard to stick to a schedule.","-"],
+       ["I avoid tasks that require careful, sustained effort.","-"]],
+    E:[["I feel energized after spending time with a group of people.","+"],
+       ["I start conversations easily, even with strangers.","+"],
+       ["I'm comfortable being the center of attention.","+"],
+       ["I tend to take charge in group situations.","+"],
+       ["I have a wide circle of friends and acquaintances.","+"],
+       ["I prefer a quiet night in to a big social event.","-"],
+       ["I find small talk draining.","-"],
+       ["I tend to stay in the background in groups.","-"],
+       ["I need time alone to recharge after socializing.","-"],
+       ["I keep my thoughts and feelings mostly to myself.","-"]],
+    A:[["I genuinely care about other people's wellbeing.","+"],
+       ["I try to see things from the other person's point of view.","+"],
+       ["I trust that most people have good intentions.","+"],
+       ["I go out of my way to help others.","+"],
+       ["I avoid conflict and prefer to cooperate.","+"],
+       ["I can be blunt to the point of hurting feelings.","-"],
+       ["I'm often skeptical of other people's motives.","-"],
+       ["I put my own interests ahead of other people's.","-"],
+       ["I don't spend much time worrying about others' problems.","-"],
+       ["I enjoy competing and winning more than cooperating.","-"]],
+    N:[["I worry about things more than most people do.","+"],
+       ["My mood can shift quickly and without a clear cause.","+"],
+       ["I get stressed or overwhelmed fairly easily.","+"],
+       ["I often dwell on things that have gone wrong.","+"],
+       ["I'm sensitive to criticism and it stings for a while.","+"],
+       ["I stay calm under pressure.","-"],
+       ["I rarely feel anxious or on edge.","-"],
+       ["I recover quickly from setbacks.","-"],
+       ["I'm emotionally steady and hard to rattle.","-"],
+       ["I seldom feel sad or down for long.","-"]]
+  };
+  var TRAITS = ["O","C","E","A","N"];
+  var META = {
+    O:{name:"Openness", sub:"imagination & curiosity", color:"var(--o)", letter:"O"},
+    C:{name:"Conscientiousness", sub:"organization & drive", color:"var(--c)", letter:"C"},
+    E:{name:"Extraversion", sub:"sociability & energy", color:"var(--e)", letter:"E"},
+    A:{name:"Agreeableness", sub:"warmth & cooperation", color:"var(--a)", letter:"A"},
+    N:{name:"Neuroticism", sub:"emotional reactivity", color:"var(--n)", letter:"N"}
+  };
+  // Interpretations by band.
+  var INTERP = {
+    O:{High:"You're drawn to ideas, novelty and the life of the mind — imaginative, curious, happy in the abstract. You'd rather invent than repeat.",
+       Average:"You balance curiosity with practicality — open to new ideas, but grounded, and not restless for novelty for its own sake.",
+       Low:"You're practical and grounded — you trust proven methods and the concrete over the experimental, and you don't need constant novelty."},
+    C:{High:"Organized, dependable and goal-driven — you plan ahead, follow through, and sweat the details. People can count on what you say you'll do.",
+       Average:"You're reliable when it matters but can flex — some structure, some improvisation, depending on the day and the stakes.",
+       Low:"You're spontaneous and flexible, happy to improvise — structure and follow-through can feel like a cage, and sustained routine is the harder ask."},
+    E:{High:"Sociable and assertive — people and action energize you. You start the conversation, take the room, and recharge by being out in it.",
+       Average:"An ambivert's balance — you enjoy people and enjoy solitude, and you read which one you need. Social, but with a quiet reserve.",
+       Low:"Reserved and reflective — you recharge alone and think before you speak. Not shy by default; you simply spend your energy carefully."},
+    A:{High:"Warm, trusting and cooperative — you lead with empathy, give people the benefit of the doubt, and smooth the room over winning it.",
+       Average:"You're kind but not a pushover — cooperative when it's fair, willing to hold your ground and say the hard thing when it's needed.",
+       Low:"Direct, skeptical and competitive — you prize truth and results over harmony, question motives, and aren't afraid of a little friction."},
+    N:{High:"Emotionally sensitive and reactive — you feel things keenly, worry ahead of trouble, and criticism lingers. It's depth of feeling, with a cost in calm.",
+       Average:"Fairly even-keeled — stress registers but doesn't run you; you have hard days and bounce back from most of them.",
+       Low:"Calm, resilient and hard to rattle — you keep your head under pressure, recover quickly from setbacks, and rarely stay down for long."}
+  };
+
+  // Build a varied display order: round-robin across traits (O1,C1,E1,A1,N1,O2,...)
+  var order = [];
+  for(var i=0;i<10;i++){ for(var t=0;t<5;t++){ order.push({tr:TRAITS[t], idx:i}); } }
+
+  var answers = {}; // key "O-3" -> 1..5
+  var $ = function(id){ return document.getElementById(id); };
+
+  // ---- Render questions ----
+  var qhtml = "";
+  var CAPS = ["Strongly disagree","Disagree","Neutral","Agree","Strongly agree"];
+  order.forEach(function(o, n){
+    var key = o.tr + "-" + o.idx;
+    var text = ITEMS[o.tr][o.idx][0];
+    qhtml += '<div class="q" data-key="'+key+'" id="q-'+key+'">';
+    qhtml += '  <p class="txt"><span class="num">'+(n+1)+'</span><span>'+text+'</span></p>';
+    qhtml += '  <div class="ends"><span>Disagree</span><span>Agree</span></div>';
+    qhtml += '  <div class="likert">';
+    for(var v=1;v<=5;v++){
+      qhtml += '<label title="'+CAPS[v-1]+'"><input type="radio" name="'+key+'" value="'+v+'">'
+             + '<span class="dot"><span class="ring"></span></span></label>';
+    }
+    qhtml += '  </div>';
+    qhtml += '</div>';
+  });
+  $("questions").innerHTML = qhtml;
+
+  // ---- Progress + answer tracking ----
+  function answeredCount(){ return Object.keys(answers).length; }
+  function updateBar(){
+    var c = answeredCount();
+    var pct = Math.round(c/50*100);
+    $("bar-fill").style.width = pct+"%";
+    $("bar-txt").textContent = c+" of 50 answered";
+    $("bar-pct").textContent = pct+"%";
+    $("score").disabled = false; // always clickable; we validate on click
+  }
+  $("questions").addEventListener("change", function(e){
+    if(e.target && e.target.name){
+      answers[e.target.name] = parseInt(e.target.value,10);
+      var row = document.getElementById("q-"+e.target.name);
+      if(row) row.classList.remove("unanswered");
+      updateBar();
+    }
+  });
+
+  // ---- Flow ----
+  $("start").addEventListener("click", function(){
+    $("intro").classList.add("hide");
+    $("test").classList.remove("hide");
+    window.scrollTo(0,0);
+  });
+
+  $("score").addEventListener("click", function(){
+    // validate
+    var missing = [];
+    order.forEach(function(o){ var k=o.tr+"-"+o.idx; if(!(k in answers)) missing.push(k); });
+    document.querySelectorAll(".q").forEach(function(el){ el.classList.remove("unanswered"); });
+    if(missing.length){
+      $("warn").classList.remove("hide");
+      $("warn").textContent = missing.length+" statement"+(missing.length>1?"s are":" is")+
+        " still blank — they're highlighted above. Fill them in for an accurate portrait.";
+      missing.forEach(function(k){ var el=document.getElementById("q-"+k); if(el) el.classList.add("unanswered"); });
+      var first = document.getElementById("q-"+missing[0]);
+      if(first) first.scrollIntoView({behavior:"smooth", block:"center"});
+      return;
+    }
+    showResults();
+  });
+
+  $("retake").addEventListener("click", function(){
+    answers = {};
+    document.querySelectorAll("input[type=radio]").forEach(function(r){ r.checked=false; });
+    document.querySelectorAll(".q").forEach(function(el){ el.classList.remove("unanswered"); });
+    updateBar();
+    $("warn").classList.add("hide");
+    $("results").classList.add("hide");
+    $("test").classList.remove("hide");
+    window.scrollTo(0,0);
+  });
+
+  // ---- Scoring ----
+  function bandFor(sum){ return sum<=23 ? "Low" : (sum<=37 ? "Average" : "High"); }
+  function score(){
+    var out = {};
+    TRAITS.forEach(function(t){
+      var sum = 0;
+      for(var i=0;i<10;i++){
+        var raw = answers[t+"-"+i];
+        var sign = ITEMS[t][i][1];
+        sum += (sign==="+") ? raw : (6-raw);
+      }
+      out[t] = { sum:sum, pct:Math.round((sum-10)/40*100), band:bandFor(sum) };
+    });
+    return out;
+  }
+
+  function showResults(){
+    var s = score();
+    // dials
+    var dh = "";
+    TRAITS.forEach(function(t){
+      var m = META[t], r = s[t];
+      dh += '<div class="dial">';
+      dh += ' <div class="head"><div><span class="name">'+m.name+'</span>'
+          + '<span class="sub">'+m.sub+'</span></div>'
+          + '<span class="band" style="color:'+m.color+'">'+r.band+' · '+r.pct+'</span></div>';
+      dh += ' <div class="track"><div class="fill" data-pct="'+r.pct+'" style="background:'+m.color+'"></div></div>';
+      dh += ' <div class="ticks"><span>Low</span><span>Average</span><span>High</span></div>';
+      dh += ' <p>'+INTERP[t][r.band]+'</p>';
+      dh += '</div>';
+    });
+    $("dials").innerHTML = dh;
+
+    // synthesis
+    $("synth").innerHTML = synth(s);
+
+    $("test").classList.add("hide");
+    $("results").classList.remove("hide");
+    window.scrollTo(0,0);
+    // animate dial fills
+    setTimeout(function(){
+      document.querySelectorAll("#dials .fill").forEach(function(f){
+        f.style.width = Math.max(4, parseInt(f.getAttribute("data-pct"),10)) + "%";
+      });
+    }, 120);
+  }
+
+  // Combination read — names the standout dials (anti-Barnum: only mentions non-average traits).
+  function synth(s){
+    var code = TRAITS.map(function(t){
+      var b = s[t].band;
+      return '<span style="color:'+META[t].color+'">'+(b==="High"?META[t].letter:(b==="Low"?META[t].letter.toLowerCase():"·"))+'</span>';
+    }).join("");
+    var highs = [], lows = [];
+    TRAITS.forEach(function(t){
+      if(s[t].band==="High") highs.push(t);
+      if(s[t].band==="Low") lows.push(t);
+    });
+    var phr = {
+      O:{High:"a curious, imaginative mind", Low:"a grounded, practical streak"},
+      C:{High:"real discipline and follow-through", Low:"a spontaneous, flexible way of working"},
+      E:{High:"outgoing, people-powered energy", Low:"a reflective, recharge-alone nature"},
+      A:{High:"warmth and a cooperative heart", Low:"a direct, truth-over-harmony edge"},
+      N:{High:"deep, keenly-felt emotion", Low:"a calm, hard-to-rattle steadiness"}
+    };
+    var parts = [];
+    highs.forEach(function(t){ parts.push(phr[t].High); });
+    lows.forEach(function(t){ parts.push(phr[t].Low); });
+
+    var body;
+    if(parts.length===0){
+      body = "Your dials all land near the middle — a balanced, adaptable profile. "
+           + "You're not pinned to any one extreme, which means you can flex to the situation; "
+           + "the trade-off is that no single trait is your loud signature. Read the five dials below "
+           + "for the finer texture — the subtleties live in the exact heights.";
+    } else {
+      var list;
+      if(parts.length===1){ list = parts[0]+"."; }
+      else if(parts.length===2){ list = parts[0]+" and "+parts[1]+"."; }
+      else { list = parts.slice(0,-1).join(", ")+", and "+parts[parts.length-1]+"."; }
+      body = "The strongest lines in your portrait: "+list+" "
+           + "Your personality isn't one of these traits — it's the <em>combination</em>, "
+           + "and the full shape is in the five dials below.";
+    }
+    return '<h3>Your signature <span class="code">'+code+'</span></h3><p style="margin:0;color:#4f473f">'+body+'</p>'
+         + '<p style="margin:12px 0 0;font-size:12px;color:var(--muted)">Capital letter = a high dial · lowercase = a low dial · a dot = average. This handle is a shorthand, not a verdict.</p>';
+  }
+
+  updateBar();
+})();
+</script>
+</body>
+</html>
